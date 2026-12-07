@@ -12,6 +12,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const uploadDocument = document.querySelector("#upload-document");
   const uploadTitle = document.querySelector("#upload-title");
   const downloadBtn = document.querySelector("#download-btn");
+  const clearBtn = document.querySelector("#clear-btn");
+  const copyBtn = document.querySelector("#copy-btn");
   const darkModeCheckbox = document.getElementById("dark-mode-btn");
   const inputChars = document.querySelector("#input-chars");
 
@@ -207,28 +209,33 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Download functionality
-  downloadBtn.addEventListener("click", (e) => {
-    const outputText = outputTextElem.value;
-    if (!outputText.trim()) {
-      alert("There is no translated text to download");
+  // Clear input and output text
+  clearBtn.addEventListener("click", () => {
+    inputTextElem.value = "";
+    outputTextElem.value = "";
+    inputChars.innerHTML = "0";
+    uploadTitle.innerHTML = "Choose File";
+    uploadDocument.value = "";
+    inputTextElem.focus();
+  });
+
+  // Copy translated text
+  copyBtn.addEventListener("click", async () => {
+    const translatedText = outputTextElem.value;
+
+    if (!translatedText.trim() || translatedText === "Translating...") {
+      alert("There is no translated text to copy!");
       return;
     }
 
-    const outputLanguage = outputLanguageDropdown.querySelector(".selected").dataset.value;
-    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const filename = `translated-to-${outputLanguage}-${timestamp}.txt`;
-
-    const blob = new Blob([outputText], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.download = filename;
-    a.href = url;
-    a.click();
-
-    // Clean up
-    setTimeout(() => URL.revokeObjectURL(url), 100);
+    try {
+      await navigator.clipboard.writeText(translatedText);
+      alert("Translation copied successfully!");
+    } catch (error) {
+      alert("Unable to copy text. Please try again.");
+    }
   });
-
+  
   // Dark mode toggle
   darkModeCheckbox.addEventListener("change", () => {
     document.body.classList.toggle("dark");
